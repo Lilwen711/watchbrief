@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Product Hunt</title>
+    <link>https://www.producthunt.com/</link>
+    <description>Fixed mock fixture for Watchbrief leg 1. Not live data.</description>
+    <item>
+      <title>Briefly — one morning brief from your feeds</title>
+      <link>https://www.producthunt.com/posts/briefly</link>
+      <description>Turns the feeds you follow into a single dated brief with a source link on every item.</description>
+      <pubDate>Thu, 27 Nov 2026 08:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Killswitch — a big red button for your agents</title>
+      <link>https://www.producthunt.com/posts/killswitch</link>
+      <description>One file, one check: if it exists, every agent loop stops and says why.</description>
+      <pubDate>Thu, 27 Nov 2026 08:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

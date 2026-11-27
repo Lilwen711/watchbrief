@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+data/library.jsonl
+data/briefs/
+data/kill-switch

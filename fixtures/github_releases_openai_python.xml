@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Release notes from openai-python</title>
+  <link rel="alternate" href="https://github.com/openai/openai-python/releases"/>
+  <entry>
+    <title>openai 2.3.0</title>
+    <link rel="alternate" href="https://github.com/openai/openai-python/releases/tag/v2.3.0"/>
+    <summary>Adds streaming helpers for the responses API and refreshes the bundled type stubs.</summary>
+    <published>2026-11-25T15:00:00Z</published>
+  </entry>
+</feed>

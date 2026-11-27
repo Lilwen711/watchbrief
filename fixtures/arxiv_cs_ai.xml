@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>arXiv.org cs.AI</title>
+    <link>https://arxiv.org/list/cs.AI/recent</link>
+    <description>Fixed mock fixture for Watchbrief leg 1. Not live data.</description>
+    <item>
+      <title>arXiv:2611.12345 [cs.AI] Small agents with hard limits: a field report</title>
+      <link>https://arxiv.org/abs/2611.12345</link>
+      <description>We report on twelve single-purpose agents run unattended for six months, measuring failure modes against enforced spend, time, and step caps.</description>
+      <pubDate>Thu, 27 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>arXiv:2611.12346 [cs.AI] Tracing as a first-class agent output</title>
+      <link>https://arxiv.org/abs/2611.12346</link>
+      <description>A study of JSONL run traces as the primary evidence for autonomy claims in agent evaluations.</description>
+      <pubDate>Thu, 27 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

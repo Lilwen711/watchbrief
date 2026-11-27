@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Release notes from langchain</title>
+  <link rel="alternate" href="https://github.com/langchain-ai/langchain/releases"/>
+  <entry>
+    <title>langchain 0.4.1</title>
+    <link rel="alternate" href="https://github.com/langchain-ai/langchain/releases/tag/v0.4.1"/>
+    <summary>Bugfix release: tighter timeout defaults and clearer error messages on tool failures.</summary>
+    <published>2026-11-26T12:00:00Z</published>
+  </entry>
+</feed>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>arXiv.org cs.CL</title>
+    <link>https://arxiv.org/list/cs.CL/recent</link>
+    <description>Fixed mock fixture for Watchbrief leg 1. Not live data.</description>
+    <item>
+      <title>arXiv:2611.23456 [cs.CL] Extractive briefs: when copying beats paraphrasing</title>
+      <link>https://arxiv.org/abs/2611.23456</link>
+      <description>Extractive summaries preserve source fidelity in daily briefs; abstractive ones introduce unsupported claims in 11% of sampled items.</description>
+      <pubDate>Thu, 27 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>arXiv:2611.23457 [cs.CL] Detecting injected instructions in fetched text</title>
+      <link>https://arxiv.org/abs/2611.23457</link>
+      <description>A lightweight pattern scan over fetched titles and summaries flags most prompt-injection attempts before they reach a model.</description>
+      <pubDate>Thu, 27 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

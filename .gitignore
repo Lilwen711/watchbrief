@@ -4,3 +4,4 @@ __pycache__/
 data/library.jsonl
 data/briefs/
 data/kill-switch
+tests/trap-pack/*.zip

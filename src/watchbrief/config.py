@@ -67,3 +67,31 @@ FETCH_TIMEOUT_SECONDS = 15
 FETCH_MAX_RETRIES = 1          # one retry on transient failure, then give up
 FETCH_MAX_ITEMS_PER_SOURCE = 20
 BRIEF_EXCERPT_CHARS = 180      # extractive summary length
+
+# Hard brakes (leg 2, enforced in brakes.py). Every limit is overridable by
+# environment for tests / judges; defaults are the safe, demo-friendly ones.
+# Spend: $0.00 — leg 2 makes no model call, so any charge at all is refused.
+# Runtime: 10 minutes for a run that normally takes seconds.
+# Steps: one step per fetch attempt / item processed / brief write; a normal
+# mock run takes ~21 steps, a live run ~100 at most.
+import os as _os
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(_os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(_os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+SPEND_LIMIT_USD = _env_float("WATCHBRIEF_SPEND_LIMIT_USD", 0.0)
+RUNTIME_LIMIT_SECONDS = _env_float("WATCHBRIEF_RUNTIME_LIMIT_SECONDS", 600.0)
+MAX_STEPS_PER_RUN = _env_int("WATCHBRIEF_MAX_STEPS", 200)
+KILL_SWITCH_FILENAME = "kill-switch"

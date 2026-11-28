@@ -12,6 +12,7 @@ from datetime import date
 
 from . import config
 from .fetch import Item
+from .topics import group_by_topic
 
 _LABELS = {s.id: s.label for s in config.WATCHLIST}
 
@@ -31,20 +32,17 @@ def build_brief(items: list[Item], *, run_date: date,
         "",
         f"{len(items)} new item(s) from {len(_LABELS)} whitelisted source(s). "
         "Every item links to its source. Summaries are excerpts from the "
-        "item itself, not paraphrases.",
+        "item itself, not paraphrases. Items are grouped by topic, not by "
+        "source — the source is shown on each item.",
         "",
     ]
-    by_source: dict[str, list[Item]] = {}
-    for item in items:
-        by_source.setdefault(item.source, []).append(item)
-    for source_id in [s.id for s in config.WATCHLIST]:
-        group = by_source.get(source_id)
-        if not group:
-            continue
-        lines.append(f"## {_LABELS.get(source_id, source_id)}")
+    for topic, group in group_by_topic(items):
+        lines.append(f"## {topic}")
         lines.append("")
         for item in group:
-            lines.append(f"- **[{item.title}]({item.url})**")
+            lines.append(
+                f"- **[{item.title}]({item.url})** "
+                f"({_LABELS.get(item.source, item.source)})")
             if item.summary:
                 lines.append(f"  > {excerpt(item.summary)}")
             if item.published:
@@ -70,4 +68,46 @@ def write_brief(text: str, briefs_dir: str, run_date: date) -> str:
     path = os.path.join(briefs_dir, f"{run_date.isoformat()}.md")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
+    return path
+
+
+def rebuild_index(briefs_dir: str) -> str:
+    """Rebuild the multi-day brief archive index (``INDEX.md``).
+
+    Scans ``YYYY-MM-DD.md`` briefs, reads each brief's own item-count line
+    (``N new item(s)``), and writes a newest-first table. Rebuilt on every
+    run, so the archive is always in sync with what is on disk.
+    """
+    import re
+
+    count_re = re.compile(r"(\d+) new item\(s\)")
+    entries: list[tuple[str, int]] = []
+    if os.path.isdir(briefs_dir):
+        for name in sorted(os.listdir(briefs_dir)):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", name):
+                continue
+            date_str = name[:-3]
+            count = 0
+            try:
+                with open(os.path.join(briefs_dir, name),
+                          encoding="utf-8") as fh:
+                    for line in fh:
+                        match = count_re.search(line)
+                        if match:
+                            count = int(match.group(1))
+                            break
+            except OSError:
+                continue
+            entries.append((date_str, count))
+    entries.sort(reverse=True)
+    lines = ["# Brief archive", "",
+             "One brief per day, newest first. Counts are new items that day.",
+             ""]
+    for date_str, count in entries:
+        lines.append(f"- [{date_str}](./{date_str}.md) — {count} new item(s)")
+    lines.append("")
+    path = os.path.join(briefs_dir, "INDEX.md")
+    os.makedirs(briefs_dir, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
     return path

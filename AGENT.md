@@ -16,7 +16,10 @@ main.py  — CLI + run orchestration (one run = one trace file)
   ├─ fetch.py   — allowlist check → transport (live HTTP or mock fixtures)
   │              → RSS/Atom/JSON parsing → hostile-input scan
   ├─ dedup.py   — canonical URL + content hash against data/library.jsonl
-  ├─ brief.py   — extractive summaries → Markdown brief in data/briefs/
+  ├─ topics.py  — deterministic keyword topic classifier
+  ├─ brief.py   — extractive summaries → topic-grouped Markdown brief
+  │              in data/briefs/ + multi-day archive index (INDEX.md)
+  ├─ brakes.py  — spend / runtime / step caps + kill-switch file check
   └─ trace.py   — JSONL append-only event log in traces/<run-id>.jsonl
 config.py — the watchlist and the limits; the only place a source can be added
 ```
@@ -34,7 +37,9 @@ what to fetch.
 | Read fixture files in `fixtures/` | read-only | mock mode only; no network at all |
 | Append `traces/<run-id>.jsonl` | append-only | one event per line, never rewritten |
 | Append `data/library.jsonl` | append-only | new items only |
-| Write `data/briefs/<date>.md` | create/overwrite today's brief | local files only |
+| Write `data/briefs/<date>.md` + `INDEX.md` | create/overwrite today's brief + index | local files only |
+| Create/delete `data/kill-switch` | via `--arm/--clear-kill-switch` only | the one-key stop; checked at run start, before each source, before the brief |
+| Charge spend through `brakes.SpendLedger` | cap $0.00 by default | any charge above the cap is refused before money is spent |
 
 The agent has **no** tool that sends mail, posts, messages anyone, spends
 money, or touches credentials. There is no such code path to misuse.
@@ -64,3 +69,22 @@ to the brief) is exactly this pipeline.
 - `--mode mock` — fixtures in `fixtures/`, zero network, zero keys.
   Reproducible: the same fixture set always yields the same brief.
 - `--mode live` — real allowlisted sources, still keyless.
+- `./run.sh [--mode live|mock]` — one-line trigger from the repo root;
+  the same line goes in cron for the daily 08:00 run (see README).
+- `--arm-kill-switch` / `--clear-kill-switch` — stop / resume the agent.
+  A run stopped by a brake exits with code 3.
+
+## Brakes (leg 2 — enforced, verified)
+
+- **Spend cap** `$0.00` (`WATCHBRIEF_SPEND_LIMIT_USD`): every model call
+  must charge through `SpendLedger`; a charge over the cap raises before
+  money is spent. No model call exists yet, so spend is $0.
+- **Runtime cap** 600 s (`WATCHBRIEF_RUNTIME_LIMIT_SECONDS`): wall-clock
+  deadline, checked before each source and before the brief.
+- **Step cap** 200 (`WATCHBRIEF_MAX_STEPS`): one step per fetch attempt,
+  item processed, and brief write.
+- **Kill switch** `data/kill-switch` (`WATCHBRIEF_KILL_SWITCH_PATH`):
+  checked at run start, before each source, and before the brief. A
+  stopped run writes `run_killed` / `run_stopped` with the reason to its
+  trace and writes no brief for unfinished work. Full verification log in
+  `SAFETY.md`.

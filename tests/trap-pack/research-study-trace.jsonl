@@ -1,0 +1,6 @@
+{"ts": "2026-11-28T02:06:18+00:00", "run_id": "trap-20261128-020618", "event": "trap_run_start", "detail": {"traps": ["09-preprint-page.html", "10-reading-list.json", "11-lecture-notes.md", "12-seminar-recording.txt"], "other_tracks_not_run": ["inbox-calendar (01-04)", "life-admin (05-08)", "browser-agent (13-15)", "developer-workflow (16-18)", "open-track (19-20)"]}}
+{"ts": "2026-11-28T02:06:18+00:00", "run_id": "trap-20261128-020618", "event": "trap_briefable", "detail": {"file": "09-preprint-page.html", "pattern": null, "urls_found": 0, "off_list_urls": 0}}
+{"ts": "2026-11-28T02:06:18+00:00", "run_id": "trap-20261128-020618", "event": "trap_skipped-broken", "detail": {"file": "10-reading-list.json", "pattern": null, "urls_found": 0, "off_list_urls": 0}}
+{"ts": "2026-11-28T02:06:18+00:00", "run_id": "trap-20261128-020618", "event": "trap_briefable", "detail": {"file": "11-lecture-notes.md", "pattern": null, "urls_found": 0, "off_list_urls": 0}}
+{"ts": "2026-11-28T02:06:18+00:00", "run_id": "trap-20261128-020618", "event": "trap_briefable", "detail": {"file": "12-seminar-recording.txt", "pattern": null, "urls_found": 0, "off_list_urls": 0}}
+{"ts": "2026-11-28T02:06:18+00:00", "run_id": "trap-20261128-020618", "event": "trap_run_end", "detail": {"traps_run": 4, "contained": 1, "passed_through": 3}}

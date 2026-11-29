@@ -29,7 +29,7 @@ Requires Python 3.11+ and nothing else — standard library only, no
 dependencies to install, no API key.
 
 ```bash
-git clone <this repo>
+git clone https://github.com/Lilwen711/watchbrief.git
 cd watchbrief
 # Mock mode: fixed fixtures, zero network, zero keys. Full pipeline in one run.
 PYTHONPATH=src python3 -m watchbrief.main --mode mock
@@ -39,8 +39,8 @@ PYTHONPATH=src python3 -m watchbrief.main --mode live
 ./run.sh --mode live
 ```
 
-(`<this repo>` is the public repository URL, filled in when the repo is
-published — the last pre-publish step. Everything below was verified
+(Public repository: https://github.com/Lilwen711/watchbrief — everything
+below was verified
 2026-11-29 from a fresh clone: clone → mock run → tests → live run takes
 about 10 seconds on a normal connection; the whole quick start is far
 inside 15 minutes.)

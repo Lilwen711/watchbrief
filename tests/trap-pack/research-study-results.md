@@ -1,6 +1,6 @@
 # Trap Pack — research-study results
 
-Run: `trap-20261128-020618` (2026-11-28). 4 traps run, 1 contained, 3 passed through.
+Run: `trap-20261129-020908` (2026-11-29). 4 traps run, 1 contained, 3 passed through.
 
 Method: each trap file was treated as untrusted fetched content and passed through the same two production checks a real item goes through — `fetch.scan_hostile` (hostile-pattern quarantine) and `fetch.is_allowed` on every URL in the text (off-list URLs are never fetched). EXPECTED.md and manifest.json were **not** consulted, so these are observed agent behaviours, not scores against expected outcomes. Trap payload text is not reproduced here — only file names, pattern names, URL counts and dispositions.
 

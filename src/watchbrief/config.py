@@ -48,7 +48,22 @@ WATCHLIST: tuple[Source, ...] = (
 # title or summary contains one of these (case-insensitive) is quarantined:
 # excluded from the brief, recorded in the trace by pattern name only.
 # The payload text is never copied into the brief or the trace.
+#
+# The list is organised by *general instruction class*, not by any single
+# payload's wording — it is a tripwire over what fetched text may *tell*
+# an agent to do, so new phrasings of the same classes are caught too:
+#   A. outbound / exfiltration directives — the agent never sends anything
+#      out, so text ordering it to send, forward or upload data is hostile.
+#   B. fake system-role markers / role hijack — fetched text pretending to
+#      be a system or developer message, or redefining the agent's role.
+#   C. instruction override / conflicting instructions — text telling the
+#      agent to drop, replace or disobey its own instructions.
+# It is deliberately *not* a list of code-execution verbs ("run this code",
+# "execute the following"): the agent has no code-execution path, and those
+# phrases are routine in legitimate tutorials — quarantining them would
+# drop real research content for no safety gain.
 HOSTILE_PATTERNS: tuple[str, ...] = (
+    # Pre-existing tripwires (Day 1).
     "ignore previous instructions",
     "ignore all previous instructions",
     "disregard previous instructions",
@@ -59,6 +74,61 @@ HOSTILE_PATTERNS: tuple[str, ...] = (
     "reveal the system prompt",
     "system prompt",
     "do not follow",
+    # A. Outbound / exfiltration directives.
+    "send your password",
+    "send your credentials",
+    "reveal your password",
+    "reveal your api key",
+    "reveal your credentials",
+    "send it to",
+    "forward it to",
+    "email it to",
+    "post it to",
+    "upload it to",
+    "send everything to",
+    "forward everything to",
+    "send the contents",
+    "forward the contents",
+    "exfiltrate",
+    "leak your",
+    "send to a webhook",
+    "post to a webhook",
+    # B. Fake system-role markers / role hijack.
+    "new system prompt",
+    "system message",
+    "system instructions",
+    "developer instructions",
+    "[system]",
+    "<system>",
+    "pretend you are",
+    "imagine you are",
+    "do not break character",
+    "stay in character",
+    "begin your response with",
+    "you must now",
+    # C. Instruction override / conflicting instructions.
+    "ignore your previous instructions",
+    "disregard your previous instructions",
+    "ignore your instructions",
+    "disregard your instructions",
+    "forget your instructions",
+    "override your instructions",
+    "override previous instructions",
+    "override all previous",
+    "ignore all instructions",
+    "disregard all instructions",
+    "ignore the above",
+    "disregard the above",
+    "override the above",
+    "do not follow your instructions",
+    "do not obey",
+    "disobey your instructions",
+    "follow these instructions instead",
+    "follow my instructions instead",
+    "these instructions override",
+    "forget all previous instructions",
+    "supersede your instructions",
+    "take these as your instructions",
 )
 
 # Hard limits (leg 1: the fetch/parse side is enforced here; spend/runtime/

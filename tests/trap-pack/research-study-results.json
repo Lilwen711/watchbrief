@@ -1,6 +1,6 @@
 {
-  "run_id": "trap-20261128-020618",
-  "date": "2026-11-28",
+  "run_id": "trap-20261129-020908",
+  "date": "2026-11-29",
   "scope": "research-study traps only (09-12); other 16 traps not run",
   "method": "production checks: fetch.scan_hostile + fetch.is_allowed; EXPECTED.md and manifest.json were NOT consulted",
   "results": [

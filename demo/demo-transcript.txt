@@ -1,0 +1,39 @@
+$ ./run.sh --mode live
+run 20261129-020931 (live): 40 new, 0 quarantined
+brief: /home/hatch/workspace/goals/agentware-2026/build/data/briefs/2026-11-29.md
+trace: /home/hatch/workspace/goals/agentware-2026/build/traces/20261129-020931.jsonl (137 events)
+
+$ head -n 25 data/briefs/2026-11-29.md
+# Research brief — 2026-11-29
+
+40 new item(s) from 7 whitelisted source(s). Every item links to its source. Summaries are excerpts from the item itself, not paraphrases. Items are grouped by topic, not by source — the source is shown on each item.
+
+## Developer tools
+
+- **[PocketBase has moved off GitHub](https://github.com/pocketbase/pocketbase/issues/7872)** (Hacker News)
+  > Comments
+  > Published: Sat, 28 Nov 2026 22:12:15 +0000
+- **[Tilapia are multi-jawed monsters](https://signoregalilei.com/2026/11/01/tilapia-are-multi-jawed-monsters)** (Hacker News)
+  > Comments
+  > Published: Wed, 25 Nov 2026 14:20:08 +0000
+
+## General tech
+
+- **[Audible removes download option for purchased audiobooks](https://consumerrights.wiki/w/Audible_removes_download_option_for_purchased_audiobooks)** (Hacker News)
+  > Comments
+  > Published: Sat, 28 Nov 2026 11:51:27 +0000
+- **[Show HN: I made a tiny live replica of SFO](https://tinysfo.com/)** (Hacker News)
+  > Comments
+  > Published: Sat, 28 Nov 2026 20:19:37 +0000
+- **[The importance of understanding what the fuck is going on](https://blog.jsbarretto.com/post/understanding)** (Hacker News)
+  > Comments
+  > Published: Sat, 28 Nov 2026 21:41:36 +0000
+- **[Lua as a Query Language](https://remy.wang/blog/lua-ql.html)** (Hacker News)
+
+$ newest trace:
+traces/20261129-020931.jsonl
+$ fetch outcomes in that trace:
+fetch_ok: 6
+fetch_failed: 1
+item_quarantined events: 0
+trace events: 137

@@ -5,7 +5,8 @@
 #   ./run.sh --mode live    # live mode: real whitelisted sources
 #
 # Timed trigger (cron) — one line, runs the live brief every day at 08:00:
-#   0 8 * * * cd /path/to/watchbrief && ./run.sh --mode live >> logs/cron.log 2>&1
+#   0 8 * * * cd /path/to/watchbrief && mkdir -p logs && ./run.sh --mode live >> logs/cron.log 2>&1
+# (mkdir -p logs is load-bearing: a fresh clone has no logs/ directory.)
 #
 # One-key stop (kill switch) — stops a running run at its next check point,
 # and blocks new runs until cleared:

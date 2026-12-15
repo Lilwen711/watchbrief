@@ -177,5 +177,48 @@ class TestBriefArchive(unittest.TestCase):
             self.assertIn("0 new item(s)", text)
 
 
+class TestDataLossRegressions(unittest.TestCase):
+    """Agentware judge feedback: two ways items/briefs used to vanish."""
+
+    def test_same_day_rerun_does_not_overwrite_first_brief(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = fresh_copy(tmp)
+            first = run(mode="mock", run_id="test-day1-a", base_dir=work)
+            with open(first["brief"], encoding="utf-8") as fh:
+                first_text = fh.read()
+            self.assertIn("12 new item(s)", first_text)
+            second = run(mode="mock", run_id="test-day1-b", base_dir=work)
+            # Second run is a new numbered file; the first is untouched.
+            self.assertNotEqual(second["brief"], first["brief"])
+            self.assertTrue(second["brief"].endswith("-2.md"))
+            with open(first["brief"], encoding="utf-8") as fh:
+                self.assertEqual(fh.read(), first_text)
+            with open(os.path.join(work, "data", "briefs", "INDEX.md"),
+                      encoding="utf-8") as fh:
+                index_text = fh.read()
+            self.assertIn(os.path.basename(first["brief"]), index_text)
+            self.assertIn(os.path.basename(second["brief"]), index_text)
+
+    def test_brake_stop_items_are_briefed_on_next_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = fresh_copy(tmp)
+            # 5 steps covers the first source (fetch + 3 items); the
+            # brake then fires before any brief exists, with new items
+            # already fetched.
+            brakes = Brakes(base_dir=work, max_steps=5)
+            stopped = run(mode="mock", run_id="test-stopped",
+                          base_dir=work, brakes=brakes)
+            self.assertEqual(stopped["stopped_by"], "step_limit")
+            self.assertIsNone(stopped["brief"])
+            self.assertGreater(stopped["new_items"], 0)
+            # Nothing may be recorded as seen: the next run must brief
+            # the full set, including the items fetched before the stop.
+            rerun = run(mode="mock", run_id="test-rerun", base_dir=work)
+            self.assertIsNone(rerun["stopped_by"])
+            self.assertEqual(rerun["new_items"], 12)
+            with open(rerun["brief"], encoding="utf-8") as fh:
+                self.assertIn("https://arxiv.org/abs/2611.12345", fh.read())
+
+
 if __name__ == "__main__":
     unittest.main()

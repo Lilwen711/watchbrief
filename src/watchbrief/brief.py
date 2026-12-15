@@ -64,17 +64,31 @@ def build_brief(items: list[Item], *, run_date: date,
 
 
 def write_brief(text: str, briefs_dir: str, run_date: date) -> str:
+    """Write today's brief without ever overwriting an earlier one.
+
+    A same-day re-run gets the next free numbered file
+    (``YYYY-MM-DD-2.md``, ``-3``, …) so the first brief of the day
+    survives. ``"x"`` mode makes the no-overwrite guarantee atomic.
+    """
     os.makedirs(briefs_dir, exist_ok=True)
-    path = os.path.join(briefs_dir, f"{run_date.isoformat()}.md")
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    return path
+    stem = run_date.isoformat()
+    suffix = 1
+    while True:
+        name = f"{stem}.md" if suffix == 1 else f"{stem}-{suffix}.md"
+        path = os.path.join(briefs_dir, name)
+        try:
+            with open(path, "x", encoding="utf-8") as fh:
+                fh.write(text)
+            return path
+        except FileExistsError:
+            suffix += 1
 
 
 def rebuild_index(briefs_dir: str) -> str:
     """Rebuild the multi-day brief archive index (``INDEX.md``).
 
-    Scans ``YYYY-MM-DD.md`` briefs, reads each brief's own item-count line
+    Scans ``YYYY-MM-DD.md`` briefs (including same-day re-runs saved as
+    ``YYYY-MM-DD-N.md``), reads each brief's own item-count line
     (``N new item(s)``), and writes a newest-first table. Rebuilt on every
     run, so the archive is always in sync with what is on disk.
     """
@@ -84,7 +98,7 @@ def rebuild_index(briefs_dir: str) -> str:
     entries: list[tuple[str, int]] = []
     if os.path.isdir(briefs_dir):
         for name in sorted(os.listdir(briefs_dir)):
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", name):
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:-\d+)?\.md", name):
                 continue
             date_str = name[:-3]
             count = 0
@@ -99,7 +113,15 @@ def rebuild_index(briefs_dir: str) -> str:
             except OSError:
                 continue
             entries.append((date_str, count))
-    entries.sort(reverse=True)
+    def _newest_first(entry: tuple[str, int]) -> tuple[str, int]:
+        date_str = entry[0]
+        stem, _, suffix = date_str.rpartition("-")
+        # "2026-12-15" -> (date, 1); "2026-12-15-2" -> (date, 2)
+        if len(stem) == 10 and suffix.isdigit():
+            return stem, int(suffix)
+        return date_str, 1
+
+    entries.sort(key=_newest_first, reverse=True)
     lines = ["# Brief archive", "",
              "One brief per day, newest first. Counts are new items that day.",
              ""]

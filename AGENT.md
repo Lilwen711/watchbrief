@@ -36,8 +36,8 @@ what to fetch.
 | HTTP GET to an allowlisted URL | read-only, 15 s timeout, 1 retry | see `fetch.py:ALLOWED`; anything else is refused pre-request |
 | Read fixture files in `fixtures/` | read-only | mock mode only; no network at all |
 | Append `traces/<run-id>.jsonl` | append-only | one event per line, never rewritten |
-| Append `data/library.jsonl` | append-only | new items only |
-| Write `data/briefs/<date>.md` + `INDEX.md` | create/overwrite today's brief + index | local files only |
+| Append `data/library.jsonl` | append-only | new items only, added after the brief is written so a brake stop never marks un-briefed items as seen |
+| Write `data/briefs/<date>.md` + `INDEX.md` | create today's brief (same-day re-runs get `<date>-2.md`, never overwrite) + rebuild index | local files only |
 | Create/delete `data/kill-switch` | via `--arm/--clear-kill-switch` only | the one-key stop; checked at run start, before each source, before the brief |
 | Charge spend through `brakes.SpendLedger` | cap $0.00 by default | any charge above the cap is refused before money is spent |
 

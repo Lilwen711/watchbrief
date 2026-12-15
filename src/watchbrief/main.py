@@ -24,7 +24,7 @@ from .brakes import (BrakeTriggered, Brakes, arm_kill_switch,
 # Briefs are dated in the user's timezone (CST, UTC+8, no DST).
 CST = timezone(timedelta(hours=8))
 from .dedup import Library
-from .fetch import FetchFailed, FetchRefused, fetch_source
+from .fetch import FetchFailed, FetchRefused, canonical_url, fetch_source
 from .trace import TraceWriter, new_run_id
 
 # A run stopped by a brake exits non-zero so a scheduler can see it.
@@ -51,6 +51,11 @@ def run(*, mode: str, run_id: str, base_dir: str,
                         "brakes": brakes.status()})
     library = Library(os.path.join(data_dir, "library.jsonl"))
     new_items, quarantined = [], 0
+    # Items found this run are only staged here; they enter the library
+    # after the brief is written (see below), so a brake stop can never
+    # mark an item "seen" before it has actually been briefed.
+    staged_urls: set[str] = set()
+    staged_hashes: set[str] = set()
     stats: dict[str, dict] = {}
     stopped_by: str | None = None
 
@@ -100,9 +105,13 @@ def run(*, mode: str, run_id: str, base_dir: str,
                                 result="quarantined",
                                 detail={"pattern": item.quarantined_pattern})
                     continue
-                if library.is_new(item):
+                if (library.is_new(item)
+                        and canonical_url(item.url) not in staged_urls
+                        and item.content_hash() not in staged_hashes):
                     new += 1
                     fresh.append(item)
+                    staged_urls.add(canonical_url(item.url))
+                    staged_hashes.add(item.content_hash())
                     trace.event("item_new", source=source.id,
                                 decision="new item, add to brief",
                                 detail={"title": item.title, "url": item.url})
@@ -110,9 +119,7 @@ def run(*, mode: str, run_id: str, base_dir: str,
                     trace.event("item_duplicate", source=source.id,
                                 decision="already in library, skip",
                                 detail={"title": item.title, "url": item.url})
-            if fresh:
-                library.add(fresh)
-                new_items.extend(fresh)
+            new_items.extend(fresh)
             stats[source.id] = {"seen": seen, "new": new,
                                 "quarantined": quarantined_here}
 
@@ -123,6 +130,11 @@ def run(*, mode: str, run_id: str, base_dir: str,
                                            quarantined_count=quarantined)
         brief_path = brief_mod.write_brief(
             brief_text, os.path.join(data_dir, "briefs"), today)
+        # Only now — brief safely on disk — do the items enter the
+        # library. If a brake fired earlier, nothing was recorded, so
+        # the next run re-fetches and briefs these items instead of
+        # skipping them as duplicates.
+        library.add(new_items)
         index_path = brief_mod.rebuild_index(os.path.join(data_dir, "briefs"))
         trace.event("brief_drafted", decision="write dated Markdown brief",
                     tool="brief.build_brief",
@@ -132,8 +144,9 @@ def run(*, mode: str, run_id: str, base_dir: str,
                                          "quarantined": quarantined})
     except BrakeTriggered as exc:
         # A brake fired mid-run: stop now, record the reason, write no
-        # brief for unfinished work. Items already added to the library
-        # stay added — they were fetched and checked before the stop.
+        # brief for unfinished work. Items fetched so far were only
+        # staged, never added to the library, so the next run picks
+        # them up again instead of losing them.
         stopped_by = exc.reason
         event = ("run_killed" if exc.reason == "kill_switch"
                  else "run_stopped")
